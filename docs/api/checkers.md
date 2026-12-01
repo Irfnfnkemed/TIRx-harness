@@ -1,7 +1,7 @@
 # Checkers and reports
 
-Import the synchronization checker (`synccheck`) and memory-race checker
-(`racecheck`) from `tirx_harness`. Both execute on the CPU for a concrete kernel
+Import the synchronization checker (`synccheck`), the memory-race checker
+(`racecheck`) and the third-party MK check (`mkcheck`) from `tirx_harness`. All execute on the CPU for a concrete kernel
 invocation. Their guarantees and limitations are described in
 [Compiler analysis](../components/tools.md).
 
@@ -24,6 +24,13 @@ Returns a {py:class}`~tirx_harness.numsim.checker_report.SyncCheckReport`.
 ```
 
 Returns a {py:class}`~tirx_harness.numsim.checker_report.RaceReport`.
+
+```{eval-rst}
+.. autoapifunction:: tirx_harness.mkcheck
+```
+
+Returns a {py:class}`~tirx_harness.megaverify.MkCheckReport`. It needs the third-party MegaVerify package;
+see [MK check](../components/tools.md#mk-check-third-party).
 
 ## Reports
 
@@ -54,5 +61,11 @@ The following classes are return types; obtain them from the entry points above.
 ```{eval-rst}
 .. autoapiclass:: tirx_harness.numsim.checker_report.RaceReport
    :members: verdict, findings, to_dict, format, print, require_clean
+   :undoc-members:
+```
+
+```{eval-rst}
+.. autoapiclass:: tirx_harness.megaverify.MkCheckReport
+   :members: verdict, findings, warnings, to_dict, format, print, require_clean
    :undoc-members:
 ```

@@ -282,9 +282,30 @@ the accesses selected by this invocation. Alternate inputs, ordinary-memory
 values, atomic return orders, and the different control-flow paths or addresses
 they might select are not enumerated.
 
+## MK check (third party)
+
+**When to use it.** Run the MK check on a kernel written as Tasks connected by permission-carrying links
+([MegaVerify](https://github.com/Irfnfnkemed/MegaVerify), `mk.task` and `mk.link`). It is maintained in
+{repo}`thirdparty/MegaVerify` and installed separately:
+
+```bash
+git submodule update --init thirdparty/MegaVerify
+python -m pip install --no-build-isolation ./thirdparty/MegaVerify
+```
+
+**Guarantee.** For one invocation, every access lies in a permission its Task instance holds, a Task instance
+has no internal race, and every permission that moves between instances moves through real synchronization.
+A Task may also declare what it computes (`ref=`); the check then compares the simulated values with it.
+MegaVerify's design document states the rules.
+
+**API:** `mkcheck(kernel, inputs=None, **options)` returns an `MkCheckReport` with the interface below.
+Separation and numerical errors and incomplete items are findings (kinds `separation` and `numerical`);
+accepted warnings are listed apart in `.warnings`. The first call builds MegaVerify's native checker with
+cargo.
+
 ## Checker API
 
-Synccheck and Racecheck share these public parameters:
+Synccheck, Racecheck and the MK check share these public parameters:
 
 | Parameter | Meaning |
 | --- | --- |

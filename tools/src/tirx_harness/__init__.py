@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 __version__ = version("tirx-harness")
 
-__all__ = ["racecheck", "synccheck"]
+__all__ = ["mkcheck", "racecheck", "synccheck"]
 
 
 def synccheck(kernel: Function, inputs: dict | None = None):
@@ -25,3 +25,10 @@ def racecheck(kernel: Function, inputs: dict | None = None):
     from .numsim.checkers import racecheck as _racecheck
 
     return _racecheck(kernel, inputs)
+
+
+def mkcheck(kernel: Function, inputs: dict | None = None, **options):
+    """Run the third-party MK separation check (MegaVerify) for one concrete invocation."""
+    from .megaverify import mkcheck as _mkcheck
+
+    return _mkcheck(kernel, inputs, **options)

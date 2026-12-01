@@ -1,0 +1,3 @@
+[submodule "thirdparty/MegaVerify"]
+	path = thirdparty/MegaVerify
+	url = https://github.com/Irfnfnkemed/MegaVerify.git
