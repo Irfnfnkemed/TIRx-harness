@@ -478,6 +478,12 @@ impl Stream {
                     out.push(Effect::Wait { obj: o, gen: Some(*phase), lanes: e.lanes, acquire: *acquire, scope: *scope });
                 }
             }
+            // A warp's arrival that completed a `grid.sync` generation.
+            SyncKind::PhaseComplete { obj: res, phase } => {
+                if let Some(o) = obj(*res) {
+                    out.push(Effect::GenClosed { obj: o, gen: *phase });
+                }
+            }
             SyncKind::Protocol { cmds, issued, status, collective } => match status {
                 ProtocolStatus::Committed => {
                     if let Some(c) = collective {

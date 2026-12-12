@@ -98,6 +98,8 @@ The types are those of `effect.rs`. By purpose:
 
 The engine does not report which arrive completed a named or cluster barrier's generation; the adapter emits
 `GenClosed` when the arrived threads (named) or warps (cluster) reach the expected count.
+A `grid.sync` generation is closed in the step of the warp whose arrival completed it, between its `Arrive` and
+its `Wait`.
 
 `reads_from` is given only for read-modify-writes of declared synchronization words (the bytes a `DeclareWord`
 covers).

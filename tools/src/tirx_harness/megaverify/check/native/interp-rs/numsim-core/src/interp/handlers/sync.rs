@@ -436,6 +436,8 @@ pub fn grid_sync(ctx: &mut ExecCtx<'_>) -> HResult {
     if grid_complete(ctx) {
         ctx.aux.grid.gen += 1;
         ctx.aux.grid.arrived.clear();
+        // This arrival completed the generation: its close precedes every warp's resume from it.
+        support::sync_event(ctx, active, SyncKind::PhaseComplete { obj: ResourceId::Grid, phase: g });
         support::sync_event(ctx, active, SyncKind::Wait { obj: ResourceId::Grid, phase: g, acquire: Some(true), scope: Some(Scope::Gpu) });
         return Ok(Flow::Next);
     }

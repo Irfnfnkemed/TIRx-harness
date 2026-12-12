@@ -3283,3 +3283,31 @@ def test_a_link_give_of_bytes_another_lane_takes_too_in_every_order(ordered, sto
             *_link_give_of_bytes_another_lane_takes_too(ordered, stop),
             r"does not happen after (its take|the read of .*) by warp 0|W needs every share|cannot be supplied by the Launcher|no permission covers",
         )
+
+
+def _grid_sync_exchange(sync):
+    """Warp 1 of each CTA writes its CTA's word; after `grid.sync`, warp 0 of the other CTA of its cluster updates it."""
+    grid = 4
+
+    @cuda_kernel(warps=2, grid=grid, cluster=(2,), cooperative=True)
+    def kernel(buf: txl.Tensor((grid,), txl.u32)):
+        cta = txl.cta_id()
+        with txl.if_(txl.And(txl.warp_id() == 1, txl.lane_id() == 0)), txl.then_():
+            txl.ptx.st.global_.u32(buf.ptr_to([cta]), txl.cast(cta + 1, "uint32"))
+        if sync:
+            txl.cuda.grid_sync()
+        with txl.if_(txl.And(txl.warp_id() == 0, txl.lane_id() == 0)), txl.then_():
+            value = txl.local_scalar("uint32")
+            txl.ptx.ld.global_.u32(value, buf.ptr_to([cta ^ 1]))
+            txl.ptx.st.global_.u32(buf.ptr_to([cta ^ 1]), value + txl.uint32(1))
+
+    return kernel.func, {"buf": np.zeros(grid, np.uint32)}
+
+
+def test_grid_sync_orders_the_exchange_in_every_order(order):
+    """A warp's resume from a `grid.sync` generation follows its close, and the close every warp's arrival."""
+    assert_clean(*_grid_sync_exchange(True), workers=2, num_sm=4)
+
+
+def test_exchange_without_grid_sync_races_in_every_order(order):
+    assert_error(*_grid_sync_exchange(False), r"unordered", workers=2, num_sm=4)
