@@ -1,5 +1,4 @@
-//! Exclusive time per cost term (the cost model, TIRx-kernels tests/megaverify/docs/development/porting.md
-//! §3.6), so the terms add up to the checker's time.
+//! Exclusive time per cost term of the cost model, so the terms add up to the checker's time.
 
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicU64, Ordering};
